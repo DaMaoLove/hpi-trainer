@@ -3,29 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>现病史训练 · 更新服务</title>
+<title>3+3 期末助手 · 下载与更新</title>
 <style>
   body{margin:0;background:#f3f6f8;color:#132430;font:15px/1.7 -apple-system,"Microsoft YaHei",sans-serif;
     display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-  .box{max-width:560px;width:100%;background:#fff;border:1px solid #e1e9ef;border-radius:16px;
+  .box{max-width:580px;width:100%;background:#fff;border:1px solid #e1e9ef;border-radius:16px;
     box-shadow:0 20px 50px -30px rgba(19,36,48,.5);padding:30px 32px}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#15803d;margin-right:7px;
     box-shadow:0 0 0 4px rgba(21,128,61,.14)}
   h1{font-size:20px;margin:0 0 6px;font-weight:700}
-  .sub{color:#7b8fa1;font-size:13px;margin-bottom:20px}
+  .sub{color:#7b8fa1;font-size:13px;margin-bottom:18px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+  .btn{display:inline-block;text-decoration:none;font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:9px;
+    background:#0f766e;color:#fff;border:1px solid #0f766e}
+  .btn.ghost{background:#fff;color:#0f766e}
+  .notes{margin:12px 0 0;padding-left:20px;font-size:13px;color:#2b4152;line-height:1.9}
+  .notes:empty{display:none}
   code{background:#f1f5f8;padding:2px 6px;border-radius:5px;font-size:12.5px}
   .tip{margin-top:18px;padding:12px 14px;background:#e7f3f0;border-radius:9px;font-size:12.5px;color:#095c53;line-height:1.8}
+  .tip a{color:#0f766e}
 </style>
 </head>
 <body>
   <div class="box">
-    <h1><span class="dot"></span>更新服务运行中</h1>
-    <div class="sub">现病史采集训练系统 · 版本 v2.4.7 · 题库 2026.11.11（34 题）</div>
+    <h1><span class="dot"></span>3+3 期末助手</h1>
+    <div class="sub" id="sub">正在读取版本信息…</div>
+    <div class="row">
+      <a class="btn" id="dl" href="https://github.com/DaMaoLove/hpi-trainer/releases/latest">下载最新版</a>
+      <a class="btn ghost" id="qk" href="https://pan.quark.cn/s/77b55fa568cf" target="_blank" rel="noopener">夸克网盘下载</a>
+    </div>
+    <ul class="notes" id="notes"></ul>
     <div class="tip">
-      把这个地址填到软件的「检查版本 → 修改」里：<br>
-      <code id="addr"></code>
+      桌面应用版（Windows 安装器）：答题记录保存在本机 <code>%APPDATA%\3+3期末助手</code>，关闭或升级不会丢失。<br>
+      历史版本记录见仓库 <a href="https://github.com/DaMaoLove/hpi-trainer/blob/main/CHANGELOG.md">CHANGELOG.md</a>。
     </div>
   </div>
-  <script>document.getElementById('addr').textContent = location.origin + '/';</script>
+  <script>
+    fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
+      var a = m.app || {};
+      document.getElementById('sub').textContent = '版本 v' + (a.version || '-') + ' · ' + (a.date || '') +
+        (a.size ? ' · 安装包约 ' + Math.round(a.size / 1048576) + ' MB' : '');
+      if (a.url) document.getElementById('dl').href = a.url;
+      if (a.quark && a.quark.url) document.getElementById('qk').href = a.quark.url;
+      var ul = document.getElementById('notes');
+      (a.notes || []).forEach(function (n) {
+        var li = document.createElement('li');
+        li.textContent = n;
+        ul.appendChild(li);
+      });
+    }).catch(function () {
+      document.getElementById('sub').textContent = '暂时无法读取 manifest.json，请稍后刷新';
+    });
+  </script>
 </body>
 </html>
